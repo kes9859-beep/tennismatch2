@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>테니스 조편성 v0.5</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 25px;
+            max-width: 500px;
+            width: 100%;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 24px;
+        }
+        
+        .input-section {
+            margin-bottom: 20px;
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+            font-size: 14px;
+        }
+        
+        input[type="number"],
+        input[type="text"],
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+        
+        input[type="number"]:focus,
+        input[type="text"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-start {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-start:hover:not(:disabled) {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-start:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .btn-record {
+            background: #764ba2;
+            color: white;
+        }
+        
+        .btn-record:hover {
+            background: #653a7f;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(118, 75, 162, 0.4);
+        }
+        
+        .btn-danger {
+            background: #ff6b6b;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #ff5252;
+        }
+        
+        .btn-secondary {
+            background: #95a5a6;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #7f8c8d;
+        }
+        
+        .error-message {
+            background: #ffe5e5;
+            color: #d32f2f;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: none;
+            font-size: 13px;
+            border-left: 4px solid #d32f2f;
+        }
+        
+        .success-message {
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: none;
+            font-size: 13px;
+            border-left: 4px solid #2e7d32;
+        }
+        
+        .players-input-section {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid #eee;
+        }
+        
+        .player-input {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        
+        .player-input input {
+            flex: 1;
+        }
+        
+        .player-input input:nth-child(2) {
+            flex: 0.8;
+        }
+        
+        .result-section {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #eee;
+        }
+        
+        .game-result {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .game-title {
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 12px;
+            font-size: 15px;
+        }
+        
+        .court-result {
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+        
+        .court-title {
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+        
+        .team {
+            margin-bottom: 8px;
+        }
+        
+        .team-label {
+            font-weight: 600;
+            color: #764ba2;
+            font-size: 12px;
+            margin-bottom: 4px;
+        }
+        
+        .team-members {
+            font-size: 12px;
+            color: #666;
+            line-height: 1.5;
+        }
+        
+        .team-members span {
+            display: inline-block;
+            background: #f0f0f0;
+            padding: 3px 8px;
+            margin: 2px 2px 2px 0;
+            border-radius: 4px;
+            font-size: 11px;
+        }
+        
+        .level-stat {
+            background: #f0f0f0;
+            padding: 8px;
+            border-radius: 6px;
+            font-size: 12px;
+            margin-top: 6px;
+        }
+        
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 3px 0;
+        }
+        
+        .stat-label {
+            color: #666;
+        }
+        
+        .stat-value {
+            color: #667eea;
+            font-weight: 600;
+        }
+        
+        .overall-stats {
+            background: #e8eaf6;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: 15px;
+            font-size: 13px;
+        }
+        
+        .overall-stats .stat-item {
+            padding: 5px 0;
+        }
+        
+        .record-item {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 10px;
+            font-size: 13px;
+        }
+        
+        .record-time {
+            color: #667eea;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        
+        .record-game {
+            background: white;
+            padding: 8px;
+            border-radius: 4px;
+            margin-bottom: 6px;
+            border-left: 3px solid #667eea;
+        }
+        
+        .record-game-title {
+            font-weight: 600;
+            color: #667eea;
+            font-size: 12px;
+            margin-bottom: 4px;
+        }
+        
+        .record-court {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 3px;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #eee;
+        }
+        
+        .tab-btn {
+            padding: 10px 15px;
+            background: none;
+            border: none;
+            color: #999;
+            font-weight: 600;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            font-size: 13px;
+            transition: all 0.3s;
+        }
+        
+        .tab-btn.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+        }
+        
+        .modal.show {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            max-width: 400px;
+            width: 90%;
+        }
+        
+        .modal-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: #333;
+        }
+        
+        .modal-message {
+            color: #666;
+            margin-bottom: 20px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .modal-buttons button {
+            flex: 1;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 15px;
+                border-radius: 15px;
+            }
+            
+            h1 {
+                font-size: 20px;
+                margin-bottom: 20px;
+            }
+            
+            button {
+                font-size: 13px;
+                padding: 10px;
+            }
+            
+            input[type="number"],
+            input[type="text"],
+            select {
+                font-size: 16px;
+                padding: 10px;
+            }
+            
+            .player-input input {
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎾 테니스 조편성 v0.5</h1>
+        
+        <div id="errorMessage" class="error-message"></div>
+        <div id="successMessage" class="success-message"></div>
+        
+        <!-- 초기 설정 화면 -->
+        <div id="setupSection">
+            <div class="input-section">
+                <div class="input-group">
+                    <label for="playerCount">참가자 수</label>
+                    <select id="playerCount">
+                        <option value="">선택하기</option>
+                        <option value="4">4명</option>
+                        <option value="6">6명</option>
+                        <option value="8">8명</option>
+                        <option value="10">10명</option>
+                        <option value="12">12명</option>
+                    </select>
+                </div>
+                
+                <div class="input-group">
+                    <label for="courtCount">코트 수</label>
+                    <select id="courtCount">
+                        <option value="">선택하기</option>
+                        <option value="1">1개</option>
+                        <option value="2">2개</option>
+                        <option value="3">3개</option>
+                    </select>
+                </div>
+                
+                <div class="input-group">
+                    <label for="gameCount">게임 수</label>
+                    <input type="number" id="gameCount" min="1" max="20" placeholder="게임 수를 입력하세요 (예: 7)">
+                </div>
+            </div>
+            
+            <div class="button-group">
+                <button class="btn-start" onclick="initializePlayers()">인원 입력하기</button>
+                <button class="btn-record" onclick="showTab('records')">기록 보기</button>
+            </div>
+        </div>
+        
+        <!-- 인원 입력 화면 -->
+        <div id="inputSection" style="display: none;">
+            <div class="players-input-section">
+                <h3 style="margin-bottom: 15px; color: #333; font-size: 15px;">
+                    참가자 정보 입력
+                </h3>
+                <div id="playerInputs"></div>
+                <div class="button-group" style="margin-top: 15px;">
+                    <button class="btn-start" onclick="startMatching()">팀 매칭 시작</button>
+                    <button class="btn-secondary" onclick="backToSetup()">다시 설정</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 결과 화면 -->
+        <div id="resultSection" style="display: none;">
+            <div class="tabs">
+                <button class="tab-btn active" onclick="switchTab(this, 'results')">매칭 결과</button>
+                <button class="tab-btn" onclick="switchTab(this, 'records')">기록</button>
+            </div>
+            
+            <!-- 매칭 결과 탭 -->
+            <div id="results" class="tab-content active">
+                <div id="gameResults"></div>
+                <div class="button-group" style="margin-top: 20px;">
+                    <button class="btn-start" onclick="saveResults()">결과 저장</button>
+                    <button class="btn-secondary" onclick="backToSetup()">처음으로</button>
+                </div>
+            </div>
+            
+            <!-- 기록 탭 -->
+            <div id="records" class="tab-content">
+                <div id="recordsList"></div>
+                <div class="button-group" style="margin-top: 15px;">
+                    <button class="btn-danger" onclick="deleteAllRecords()">전체 기록 삭제</button>
+                    <button class="btn-secondary" onclick="backToSetup()">처음으로</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 삭제 확인 모달 -->
+    <div id="deleteModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-title">전체 기록 삭제</div>
+            <div class="modal-message">
+                모든 매칭 기록을 삭제하시겠습니까?<br>
+                <strong>이 작업은 되돌릴 수 없습니다.</strong>
+            </div>
+            <div class="modal-buttons">
+                <button class="btn-secondary" onclick="closeModal()">취소</button>
+                <button class="btn-danger" onclick="confirmDeleteAll()">삭제</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let gameCount = 1;
+        let playerCount = 0;
+        let courtCount = 0;
+        let players = [];
+        let gameResults = [];
+
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+            setTimeout(() => {
+                errorDiv.style.display = 'none';
+            }, 5000);
+        }
+
+        function showSuccess(message) {
+            const successDiv = document.getElementById('successMessage');
+            successDiv.textContent = message;
+            successDiv.style.display = 'block';
+            setTimeout(() => {
+                successDiv.style.display = 'none';
+            }, 3000);
+        }
+
+        function initializePlayers() {
+            playerCount = parseInt(document.getElementById('playerCount').value);
+            courtCount = parseInt(document.getElementById('courtCount').value);
+            const gameCountInput = parseInt(document.getElementById('gameCount').value);
+
+            if (!playerCount || !courtCount) {
+                showError('참가자 수와 코트 수를 선택해주세요.');
+                return;
+            }
+
+            if (!gameCountInput || gameCountInput < 1 || gameCountInput > 20) {
+                showError('게임 수를 1~20 사이로 입력해주세요.');
+                return;
+            }
+
+            gameCount = gameCountInput;
+
+            const playersPerCourt = playerCount / courtCount;
+            if (!Number.isInteger(playersPerCourt)) {
+                showError(`${playerCount}명을 ${courtCount}개 코트로 균등하게 나눌 수 없습니다.`);
+                return;
+            }
+
+            players = [];
+            document.getElementById('playerInputs').innerHTML = '';
+
+            for (let i = 0; i < playerCount; i++) {
+                const playerInput = document.createElement('div');
+                playerInput.className = 'player-input';
+                playerInput.innerHTML = `
+                    <input type="text" placeholder="이름 (예: 김철수)" data-index="${i}">
+                    <input type="number" min="1" max="5" placeholder="레벨" data-index="${i}">
+                `;
+                document.getElementById('playerInputs').appendChild(playerInput);
+            }
+
+            document.getElementById('setupSection').style.display = 'none';
+            document.getElementById('inputSection').style.display = 'block';
+        }
+
+        function startMatching() {
+            players = [];
+            const inputs = document.getElementById('playerInputs').querySelectorAll('.player-input');
+            
+            inputs.forEach((input, index) => {
+                const name = input.querySelector('input[type="text"]').value.trim();
+                const level = parseInt(input.querySelector('input[type="number"]').value);
+
+                if (!name) {
+                    showError(`${index + 1}번 참가자 이름을 입력해주세요.`);
+                    throw new Error('Invalid input');
+                }
+
+                if (!level || level < 1 || level > 5) {
+                    showError(`${name}의 레벨을 1~5로 입력해주세요.`);
+                    throw new Error('Invalid input');
+                }
+
+                players.push({ name, level, index });
+            });
+
+            gameResults = [];
+
+            for (let game = 0; game < gameCount; game++) {
+                const gameMatchings = matchTeams(game);
+                gameResults.push(gameMatchings);
+            }
+
+            displayResults();
+        }
+
+        function matchTeams(gameNumber) {
+            const playersForGame = JSON.parse(JSON.stringify(players));
+            const courts = [];
+            const playersPerCourt = playerCount / courtCount;
+            const playersPerTeam = playersPerCourt / 2;
+
+            for (let c = 0; c < courtCount; c++) {
+                const courtPlayers = playersForGame.slice(c * playersPerCourt, (c + 1) * playersPerCourt);
+                
+                let bestTeamA = [];
+                let bestTeamB = [];
+                let bestDiff = Infinity;
+
+                function findBestTeams(remaining, teamA, teamB) {
+                    if (teamA.length === playersPerTeam) {
+                        const sumA = teamA.reduce((sum, p) => sum + p.level, 0);
+                        const sumB = remaining.reduce((sum, p) => sum + p.level, 0);
+                        const diff = Math.abs(sumA - sumB);
+
+                        if (diff < bestDiff) {
+                            bestDiff = diff;
+                            bestTeamA = [...teamA];
+                            bestTeamB = [...remaining];
+                        }
+                        return;
+                    }
+
+                    for (let i = 0; i < remaining.length; i++) {
+                        const player = remaining[i];
+                        const newRemaining = remaining.filter((_, index) => index !== i);
+                        findBestTeams(newRemaining, [...teamA, player], teamB);
+                    }
+                }
+
+                findBestTeams(courtPlayers, [], []);
+
+                const sumA = bestTeamA.reduce((sum, p) => sum + p.level, 0);
+                const sumB = bestTeamB.reduce((sum, p) => sum + p.level, 0);
+                const avgA = (sumA / bestTeamA.length).toFixed(2);
+                const avgB = (sumB / bestTeamB.length).toFixed(2);
+                const levelDiff = Math.abs(sumA - sumB);
+
+                courts.push({
+                    courtNumber: c + 1,
+                    teamA: bestTeamA.sort((a, b) => b.level - a.level),
+                    teamB: bestTeamB.sort((a, b) => b.level - a.level),
+                    levelDiffTeam: levelDiff,
+                    avgLevelA: avgA,
+                    avgLevelB: avgB
+                });
+            }
+
+            const totalLevelDiff = courts.reduce((sum, court) => sum + court.levelDiffTeam, 0);
+            const avgLevelDiff = (totalLevelDiff / courts.length).toFixed(2);
+
+            return {
+                gameNumber: gameNumber + 1,
+                courts: courts,
+                totalLevelDiff: totalLevelDiff,
+                avgLevelDiff: avgLevelDiff
+            };
+        }
+
+        function displayResults() {
+            let resultsHTML = '';
+
+            gameResults.forEach(gameResult => {
+                resultsHTML += `
+                    <div class="game-result">
+                        <div class="game-title">게임 ${gameResult.gameNumber}</div>
+                `;
+
+                gameResult.courts.forEach(court => {
+                    resultsHTML += `
+                        <div class="court-result">
+                            <div class="court-title">코트 ${court.courtNumber}</div>
+                            
+                            <div class="team">
+                                <div class="team-label">A팀 (평균 레벨: ${court.avgLevelA})</div>
+                                <div class="team-members">
+                                    ${court.teamA.map(p => `<span>${p.name} (${p.level})</span>`).join('')}
+                                </div>
+                                <div class="level-stat">
+                                    <div class="stat-item">
+                                        <span class="stat-label">총 레벨:</span>
+                                        <span class="stat-value">${court.teamA.reduce((sum, p) => sum + p.level, 0)}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="team">
+                                <div class="team-label">B팀 (평균 레벨: ${court.avgLevelB})</div>
+                                <div class="team-members">
+                                    ${court.teamB.map(p => `<span>${p.name} (${p.level})</span>`).join('')}
+                                </div>
+                                <div class="level-stat">
+                                    <div class="stat-item">
+                                        <span class="stat-label">총 레벨:</span>
+                                        <span class="stat-value">${court.teamB.reduce((sum, p) => sum + p.level, 0)}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="level-stat">
+                                <div class="stat-item">
+                                    <span class="stat-label">팀 레벨 편차:</span>
+                                    <span class="stat-value">${court.levelDiffTeam}</span>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                resultsHTML += `
+                    <div class="overall-stats">
+                        <div class="stat-item">
+                            <span class="stat-label">게임 ${gameResult.gameNumber} 전체 레벨 편차:</span>
+                            <span class="stat-value">${gameResult.totalLevelDiff}</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">평균 편차:</span>
+                            <span class="stat-value">${gameResult.avgLevelDiff}</span>
+                        </div>
+                    </div>
+                </div>
+                `;
+            });
+
+            document.getElementById('gameResults').innerHTML = resultsHTML;
+            document.getElementById('inputSection').style.display = 'none';
+            document.getElementById('resultSection').style.display = 'block';
+        }
+
+        function saveResults() {
+            const history = JSON.parse(localStorage.getItem('matchHistory') || '[]');
+            const record = {
+                timestamp: new Date().toLocaleString('ko-KR'),
+                playerCount: playerCount,
+                courtCount: courtCount,
+                gameCount: gameCount,
+                gameResults: gameResults
+            };
+            history.push(record);
+            localStorage.setItem('matchHistory', JSON.stringify(history));
+            showSuccess('결과가 저장되었습니다!');
+        }
+
+        function showTab(tabName) {
+            document.getElementById('setupSection').style.display = 'none';
+            document.getElementById('inputSection').style.display = 'none';
+            document.getElementById('resultSection').style.display = 'block';
+            switchTab(document.querySelector(`[onclick*="'${tabName}'"]`), tabName);
+            loadRecords();
+        }
+
+        function switchTab(button, tabName) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            button.classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+        }
+
+        function loadRecords() {
+            const history = JSON.parse(localStorage.getItem('matchHistory') || '[]');
+            const recordsList = document.getElementById('recordsList');
+
+            if (history.length === 0) {
+                recordsList.innerHTML = '<p style="text-align: center; color: #999; padding: 20px;">저장된 기록이 없습니다.</p>';
+                return;
+            }
+
+            let recordsHTML = '';
+            history.forEach((record, index) => {
+                let gamesHTML = '';
+                record.gameResults.forEach(gameResult => {
+                    gamesHTML += `<div class="record-game">
+                        <div class="record-game-title">게임 ${gameResult.gameNumber}</div>
+                        ${gameResult.courts.map((court, idx) => `
+                            <div class="record-court">
+                                코트 ${court.courtNumber}: A팀(${court.avgLevelA}) vs B팀(${court.avgLevelB}) - 편차: ${court.levelDiffTeam}
+                            </div>
+                        `).join('')}
+                    </div>`;
+                });
+
+                recordsHTML += `
+                    <div class="record-item">
+                        <div class="record-time">${record.timestamp}</div>
+                        <div style="margin-bottom: 8px; color: #666; font-size: 12px;">
+                            ${record.playerCount}명 • ${record.courtCount}개 코트 • ${record.gameCount}게임
+                        </div>
+                        ${gamesHTML}
+                        <div style="margin-top: 8px;">
+                            <button onclick="copyRecord(${index})" style="width: 100%; padding: 8px; background: #667eea; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 12px;">복사</button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            recordsList.innerHTML = recordsHTML;
+        }
+
+        function copyRecord(index) {
+            const history = JSON.parse(localStorage.getItem('matchHistory') || '[]');
+            const record = history[index];
+            
+            let text = 'テニス組編成記録\n';
+            text += `日付: ${record.timestamp}\n`;
+            text += `人数: ${record.playerCount}名、コート: ${record.courtCount}個、ゲーム: ${record.gameCount}\n\n`;
+            
+            record.gameResults.forEach(gameResult => {
+                text += `=== ゲーム ${gameResult.gameNumber} ===\n`;
+                gameResult.courts.forEach(court => {
+                    text += `\nコート ${court.courtNumber}:\n`;
+                    text += `Aチーム (平均: ${court.avgLevelA}): ${court.teamA.map(p => `${p.name}(${p.level})`).join(', ')}\n`;
+                    text += `Bチーム (平均: ${court.avgLevelB}): ${court.teamB.map(p => `${p.name}(${p.level})`).join(', ')}\n`;
+                    text += `チーム編差: ${court.levelDiffTeam}\n`;
+                });
+                text += `\n全体編差: ${gameResult.totalLevelDiff}\n`;
+            });
+            
+            if (navigator.share) {
+                navigator.share({
+                    text: text
+                });
+            } else {
+                navigator.clipboard.writeText(text).then(() => {
+                    showSuccess('클립보드에 복사되었습니다!');
+                }).catch(() => {
+                    alert(text);
+                });
+            }
+        }
+
+        function deleteAllRecords() {
+            document.getElementById('deleteModal').classList.add('show');
+        }
+
+        function closeModal() {
+            document.getElementById('deleteModal').classList.remove('show');
+        }
+
+        function confirmDeleteAll() {
+            localStorage.removeItem('matchHistory');
+            closeModal();
+            showSuccess('모든 기록이 삭제되었습니다!');
+            loadRecords();
+        }
+
+        function backToSetup() {
+            document.getElementById('setupSection').style.display = 'block';
+            document.getElementById('inputSection').style.display = 'none';
+            document.getElementById('resultSection').style.display = 'none';
+            document.getElementById('playerCount').value = '';
+            document.getElementById('courtCount').value = '';
+            document.getElementById('gameCount').value = '';
+        }
+
+        loadRecords();
+    </script>
+</body>
+</html>
